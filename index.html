@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3b050a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="فودافون كاش" />
+  <title>فودافون كاش</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toastBanner" class="toast-banner">
+    <div id="toastIcon" class="toast-icon">💰</div>
+    <div class="toast-content">
+      <div id="toastTitle" class="toast-title">إشعار جديد</div>
+      <div id="toastMsg" class="toast-msg">تفاصيل العملية</div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <div id="accountSelectScreen" class="account-screen">
+      <div class="brand-logo">
+        <div class="brand-circle">V</div>
+        <h1>فودافون كاش</h1>
+        <p>اختر المحفظة للدخول السريع</p>
+      </div>
+      <div class="user-select-card" onclick="loginAs('yazeed')">
+        <div class="user-select-info">
+          <div class="user-avatar">ي</div>
+          <div>
+            <div class="user-select-name">يذيد محمد مصطفى</div>
+            <div class="user-select-role">محفظة فودافون كاش • نشطة</div>
+          </div>
+        </div>
+        <span>←</span>
+      </div>
+      <div class="user-select-card" onclick="loginAs('rawan')">
+        <div class="user-select-info">
+          <div class="user-avatar">ر</div>
+          <div>
+            <div class="user-select-name">روان محمد مصطفى</div>
+            <div class="user-select-role">محفظة فودافون كاش • نشطة</div>
+          </div>
+        </div>
+        <span>←</span>
+      </div>
+      <div class="user-select-card" onclick="loginAs('admin')">
+        <div class="user-select-info">
+          <div class="user-avatar" style="background: linear-gradient(135deg, #111, #b30000);">👑</div>
+          <div>
+            <div class="user-select-name">الأدمن (الإدارة)</div>
+            <div class="user-select-role">لوحة التحكم وإدارة الأرصدة</div>
+          </div>
+        </div>
+        <span>←</span>
+      </div>
+    </div>
+
+    <div id="mainDashboard" class="hidden">
+      <div class="top-header">
+        <div class="header-title-wrap">
+          <button class="back-switch-btn" onclick="switchAccount()" title="تبديل الحساب">⇄</button>
+          <span id="headerTitle" class="header-title">فودافون كاش</span>
+        </div>
+        <div class="header-icons">
+          <button class="icon-btn" onclick="openNotificationsModal()" title="الإشعارات">
+            🔔<span id="notifBadge" class="notif-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="greeting-row">
+        <div id="greetingName" class="greeting-text">أهلاً، يذيد محمد مصطفى</div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">المحفظة: نشطة</span>
+        </div>
+      </div>
+
+      <div id="userBalanceCard" class="balance-card">
+        <div class="balance-top">
+          <div>
+            <div class="balance-label">رصيدك الحالي</div>
+            <div class="balance-amount-row">
+              <div id="userBalanceDisplay" class="balance-value blurred">0.00 ج.م</div>
+              <button class="eye-toggle-btn" onclick="toggleBalanceVisibility()">👁️</button>
+            </div>
+          </div>
+          <div class="qr-box">⊞</div>
+        </div>
+        <div class="card-divider"></div>
+        <button class="expenses-trigger-btn" onclick="requestExpensesAccess()">
+          <span>📊</span><span>عرض مصروفاتك</span>
+        </button>
+      </div>
+
+      <div id="adminBalanceCard" class="balance-card hidden">
+        <div class="balance-top">
+          <div>
+            <div class="balance-label">رصيد الأدمن (الخزينة)</div>
+            <div class="balance-amount-row">
+              <div id="adminBalanceDisplay" class="balance-value">0.00 ج.م</div>
+            </div>
+          </div>
+          <div class="qr-box">👑</div>
+        </div>
+        <div class="admin-sub-grid">
+          <div class="sub-wallet-box">
+            <div class="sub-wallet-name">يذيد محمد مصطفى</div>
+            <div id="adminSubYazeed" class="sub-wallet-val">0.00 ج.م</div>
+          </div>
+          <div class="sub-wallet-box">
+            <div class="sub-wallet-name">روان محمد مصطفى</div>
+            <div id="adminSubRawan" class="sub-wallet-val">0.00 ج.م</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="userActionsGrid" class="actions-grid">
+        <button class="action-btn primary" onclick="openTransferModal()"><span>⇄</span><span>تحويل أموال</span></button>
+        <button class="action-btn" onclick="requestExpensesAccess()"><span>📄</span><span>سجل المعاملات</span></button>
+      </div>
+
+      <div id="adminActionsGrid" class="actions-grid hidden">
+        <button class="action-btn primary" onclick="openAdminTopupModal()"><span>＋</span><span>إضافة رصيد للأدمن</span></button>
+        <button class="action-btn" onclick="openTransferModal()"><span>⇄</span><span>تحويل أموال</span></button>
+        <button class="action-btn" onclick="openAdminDeductModal()"><span>－</span><span>خصم رصيد</span></button>
+        <button class="action-btn" onclick="openExpensesView()"><span>📄</span><span>سجل العمليات</span></button>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">آخر العمليات</span>
+        <span class="section-link" onclick="handleHistoryClick()">عرض الكل</span>
+      </div>
+      <div id="recentTxList" class="tx-list"></div>
+    </div>
+
+    <div id="expensesView" class="full-page-view">
+      <div class="top-header">
+        <div class="header-title-wrap">
+          <button class="back-switch-btn" onclick="closeExpensesView()">→</button>
+          <span class="header-title">مصروفاتك وسجل العمليات</span>
+        </div>
+      </div>
+      <div class="stats-pair">
+        <div class="stat-card">
+          <div class="balance-label">الرصيد المتاح</div>
+          <div id="expAvailableBal" class="sub-wallet-val" style="color: #22c55e;">0.00 ج.م</div>
+        </div>
+        <div class="stat-card">
+          <div class="balance-label">إجمالي المصروفات</div>
+          <div id="expTotalSpent" class="sub-wallet-val" style="color: #ff5c5c;">0.00 ج.م</div>
+        </div>
+      </div>
+      <div class="section-header"><span class="section-title">تفاصيل العمليات</span></div>
+      <div id="fullTxList" class="tx-list"></div>
+    </div>
+
+    <div id="bottomNav" class="bottom-nav hidden">
+      <button class="nav-item active" onclick="closeExpensesView()"><div class="nav-icon-wrap">🏠</div><span>الرئيسية</span></button>
+      <button class="nav-item" onclick="handleHistoryClick()"><div class="nav-icon-wrap">⇄</div><span>المعاملات</span></button>
+      <button class="nav-item" onclick="switchAccount()"><div class="nav-icon-wrap">👤</div><span>تبديل الحساب</span></button>
+    </div>
+  </div>
+
+  <div id="transferModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header"><div class="sheet-title">⇄ تحويل أموال</div><button class="close-btn" onclick="closeModal('transferModal')">✕</button></div>
+      <div class="input-label">اختر المستلم</div>
+      <div id="recipientChoices" class="recipient-grid"></div>
+      <div class="input-group">
+        <label class="input-label">المبلغ المراد تحويله (ج.م)</label>
+        <input id="transferAmountInput" type="number" class="text-input" placeholder="0.00" min="1" />
+      </div>
+      <button class="submit-full-btn" onclick="proceedTransferToPin()">متابعة</button>
+    </div>
+  </div>
+
+  <div id="adminTopupModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header"><div class="sheet-title">💰 إضافة رصيد لحساب الأدمن</div><button class="close-btn" onclick="closeModal('adminTopupModal')">✕</button></div>
+      <div class="pin-summary-box">الرصيد الحالي للأدمن: <span id="modalAdminCurrentBal">0.00 ج.م</span></div>
+      <div class="quick-pills">
+        <button class="pill-btn" onclick="setTopupAmount(500)">+500 ج.م</button>
+        <button class="pill-btn" onclick="setTopupAmount(1000)">+1,000 ج.م</button>
+        <button class="pill-btn" onclick="setTopupAmount(5000)">+5,000 ج.م</button>
+      </div>
+      <div class="input-group">
+        <label class="input-label">أو أدخل المبلغ يدوياً (ج.م)</label>
+        <input id="topupAmountInput" type="number" class="text-input" placeholder="0.00" min="1" />
+      </div>
+      <button class="submit-full-btn" onclick="confirmAdminTopup()">تأكيد شحن المحفظة</button>
+    </div>
+  </div>
+
+  <div id="adminDeductModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header"><div class="sheet-title">➖ خصم رصيد</div><button class="close-btn" onclick="closeModal('adminDeductModal')">✕</button></div>
+      <div class="input-label">اختر الحساب المراد الخصم منه</div>
+      <div class="recipient-grid">
+        <div id="deductCardYazeed" class="recipient-card selected" onclick="selectDeductTarget('yazeed')">
+          <div class="recipient-card-icon">👤</div>
+          <div class="recipient-card-name">يذيد محمد مصطفى</div>
+          <div id="deductBalYazeed" class="recipient-card-sub">0.00 ج.م</div>
+        </div>
+        <div id="deductCardRawan" class="recipient-card" onclick="selectDeductTarget('rawan')">
+          <div class="recipient-card-icon">👤</div>
+          <div class="recipient-card-name">روان محمد مصطفى</div>
+          <div id="deductBalRawan" class="recipient-card-sub">0.00 ج.م</div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">المبلغ المراد خصمه (ج.م)</label>
+        <input id="deductAmountInput" type="number" class="text-input" placeholder="0.00" min="1" />
+      </div>
+      <div class="input-group">
+        <label class="input-label">سبب الخصم (اختياري)</label>
+        <input id="deductReasonInput" type="text" class="text-input" style="font-size: 14px;" placeholder="مثال: مصروفات أو تسوية" />
+      </div>
+      <button class="submit-full-btn" onclick="proceedDeductToPin()">تأكيد الخصم</button>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <div id="pinModalTitle" class="sheet-title">🔒 أدخل الرقم السري</div>
+        <button class="close-btn" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <div id="pinActionSummary" class="pin-summary-box">أدخل الرقم السري المكون من 6 أرقام للمتابعة</div>
+      <div id="pinBoxes" class="pin-boxes">
+        <div class="pin-dot-box"></div>
+        <div class="pin-dot-box"></div>
+        <div class="pin-dot-box"></div>
+        <div class="pin-dot-box"></div>
+        <div class="pin-dot-box"></div>
+        <div class="pin-dot-box"></div>
+      </div>
+      <div class="numpad-grid">
+        <button class="num-key" onclick="pressPinDigit('1')">1</button>
+        <button class="num-key" onclick="pressPinDigit('2')">2</button>
+        <button class="num-key" onclick="pressPinDigit('3')">3</button>
+        <button class="num-key" onclick="pressPinDigit('4')">4</button>
+        <button class="num-key" onclick="pressPinDigit('5')">5</button>
+        <button class="num-key" onclick="pressPinDigit('6')">6</button>
+        <button class="num-key" onclick="pressPinDigit('7')">7</button>
+        <button class="num-key" onclick="pressPinDigit('8')">8</button>
+        <button class="num-key" onclick="pressPinDigit('9')">9</button>
+        <button class="num-key" style="visibility:hidden;"></button>
+        <button class="num-key" onclick="pressPinDigit('0')">0</button>
+        <button class="num-key" onclick="backspacePin()">⌫</button>
+      </div>
+      <button id="pinConfirmBtn" class="submit-full-btn" onclick="verifyPinAndExecute()">تأكيد</button>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="receipt-box">
+        <div class="success-circle">✓</div>
+        <h3 id="receiptTitle" style="font-size: 20px; font-weight: 800;">تم التحويل بنجاح!</h3>
+        <p id="receiptSubtitle" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;"></p>
+        <div class="receipt-details">
+          <div class="receipt-row"><span style="color: var(--text-muted);">المبلغ:</span><strong id="recAmount">0.00 ج.م</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-muted);">الطرف الآخر:</span><strong id="recParty">-</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-muted);">التوقيت:</span><strong id="recTime">-</strong></div>
+          <div class="receipt-row"><span style="color: var(--text-muted);">رقم العملية:</span><strong id="recRef">#VC00000</strong></div>
+        </div>
+        <button class="submit-full-btn" onclick="closeModal('receiptModal')">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notificationsModal" class="modal-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">🔔 الإشعارات</div>
+        <button class="close-btn" onclick="closeModal('notificationsModal')">✕</button>
+      </div>
+      <div id="notificationsList" class="tx-list" style="padding: 0;"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
