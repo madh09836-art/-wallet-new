@@ -624,3 +624,62 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+// ==========================================
+// ربط المحفظة السحابي مع Firebase Realtime DB
+// ==========================================
+const dbPart1 = "vf-wallet-online-default-rtdb";
+const dbPart2 = "firebaseio.com";
+const FIREBASE_DB_URL = "https://" + dbPart1 + "." + dbPart2 + "/walletState.json";
+
+async function pushStateToCloud() {
+  try {
+    await fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appState)
+    });
+  } catch (err) {
+    console.error("خطأ في المزامنة السحابية:", err);
+  }
+}
+
+const originalSaveState = typeof saveState === "function" ? saveState : null;
+saveState = function () {
+  if (originalSaveState) originalSaveState();
+  pushStateToCloud();
+};
+
+async function syncStateFromCloud() {
+  try {
+    const res = await fetch(FIREBASE_DB_URL);
+    const cloudData = await res.json();
+
+    if (!cloudData) {
+      await pushStateToCloud();
+      return;
+    }
+
+    if (!cloudData.transactions) cloudData.transactions = [];
+    if (!cloudData.notifications) cloudData.notifications = { yazeed: [], rawan: [], admin: [] };
+
+    const oldJson = JSON.stringify(appState);
+    const newJson = JSON.stringify(cloudData);
+
+    if (oldJson !== newJson) {
+      appState = cloudData;
+      if (originalSaveState) originalSaveState();
+
+      if (currentUser) {
+        renderDashboard();
+        checkUnreadNotificationsOnOpen();
+      }
+    }
+  } catch (err) {
+    console.error("تعذر جلب التحديثات من السحابة:", err);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  syncStateFromCloud();
+  setInterval(syncStateFromCloud, 3000);
+});
